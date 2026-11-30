@@ -158,7 +158,7 @@ ollama run qwen2.5:7b
 
 ### 7. Implementacion e Instalacion de cliente LLM (Open WebUI):
 
-7.1) Instalar Docker y Docker Compose en la VM:
+7.1) Instalar Docker y Docker Compose en la **VM donde esta instalada ollama**:
 
 Si aún no tienes Docker instalado en tu Ubuntu Server, puedes instalarlo ejecutando los siguientes comandos en la terminal de tu VM:
 
@@ -167,7 +167,7 @@ Si aún no tienes Docker instalado en tu Ubuntu Server, puedes instalarlo ejecut
 sudo apt update && sudo apt upgrade -y
 ```
 
-7.2) Instalar Docker y Docker Compose en la VM:
+7.2) Instalar Docker y Docker Compose en la **VM donde esta instalada ollama**:
 
 ```bash
 # 2. Descargar e instalar Docker mediante el script oficial
