@@ -143,7 +143,7 @@ Puntos clave del resultado de la instalación:
 ```bash
 ollama run phi3.5
 ```
-* ** ollama run gemma3:1b:** Ultra ligero
+* **ollama run gemma3:1b:** Ultra ligero.
 * **Phi-3.5 Mini (3.8B):** Excelente velocidad y bajo consumo de RAM.
 * **Qwen 2.5 (7B):** Muy superior en tareas de análisis sintáctico de código.
 
