@@ -158,7 +158,7 @@ ollama run qwen2.5:7b
 
 ### 7. Implementacion e Instalacion de cliente LLM (Open WebUI):
 
-7.1) Instalar Docker y Docker Compose en la **VM donde esta instalada ollama**:
+**7.1)** Instalar Docker y Docker Compose en la **VM donde esta instalada ollama**:
 
 Si aún no tienes Docker instalado en tu Ubuntu Server, puedes instalarlo ejecutando los siguientes comandos en la terminal de tu VM:
 
@@ -167,7 +167,7 @@ Si aún no tienes Docker instalado en tu Ubuntu Server, puedes instalarlo ejecut
 sudo apt update && sudo apt upgrade -y
 ```
 
-7.2) Instalar Docker y Docker Compose en la **VM donde esta instalada ollama**:
+**7.2)** Instalar Docker y Docker Compose en la **VM donde esta instalada ollama**:
 
 ```bash
 # 2. Descargar e instalar Docker mediante el script oficial
@@ -175,21 +175,21 @@ curl -fsSL https://get.docker.com -o get-docker.sh
 sudo sh get-docker.sh
 ```
 
-7.3) Agregar tu usuario actual al grupo de Docker para no requerir 'sudo' en cada comando **VM donde esta instalada ollama**:
+**7.3)** Agregar tu usuario actual al grupo de Docker para no requerir 'sudo' en cada comando **VM donde esta instalada ollama**:
 
 ```bash
 sudo usermod -aG docker $USER
 newgrp docker
 ```
 
-7.4) Para verificar que quedó instalado correctamente **VM donde esta instalada ollama**:
+**7.4)** Para verificar que quedó instalado correctamente **VM donde esta instalada ollama**:
 
 ```bash
 docker --version
 docker compose version
 ```
 
-7.5) Desplegar el contenedor de Open WebUI:
+**7.5)** Desplegar el contenedor de Open WebUI:
 
 Para conectar Open WebUI con tu instancia local de Ollama en el servidor, ejecuta el siguiente comando en tu terminal:
 
@@ -197,13 +197,13 @@ Para conectar Open WebUI con tu instancia local de Ollama en el servidor, ejecut
 docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main
 ```
 
-7.6) Una vez que el contenedor esté en marcha, puedes comprobar su estado ejecutando:
+**7.6)** Una vez que el contenedor esté en marcha, puedes comprobar su estado ejecutando:
 
 ```bash
 docker ps
 ```
 
-7.7) Una vez que el contenedor esté en marcha, navegando usando el siguiente enlace:
+**7.7)** Una vez que el contenedor esté en marcha, navegando usando el siguiente enlace:
 
 ```bash
 http://10.0.30.59:3000
