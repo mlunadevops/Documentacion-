@@ -175,14 +175,14 @@ curl -fsSL https://get.docker.com -o get-docker.sh
 sudo sh get-docker.sh
 ```
 
-7.3) Agregar tu usuario actual al grupo de Docker para no requerir 'sudo' en cada comando:
+7.3) Agregar tu usuario actual al grupo de Docker para no requerir 'sudo' en cada comando **VM donde esta instalada ollama**:
 
 ```bash
 sudo usermod -aG docker $USER
 newgrp docker
 ```
 
-7.4) Para verificar que quedó instalado correctamente:
+7.4) Para verificar que quedó instalado correctamente **VM donde esta instalada ollama**:
 
 ```bash
 docker --version
