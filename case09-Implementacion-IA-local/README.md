@@ -72,9 +72,9 @@ Para mantener la eficiencia sin comprometer los recursos generales del servidor 
 
 ### 4. IMPLEMENTACION IA LOCAL Instalacion de OS (Ubuntu Server):
 
-4.1) [Descargar Ubuntu Server 24.04 LTS](https://ubuntu.com/download/server?utm_source=gemini)
+**4.1)** [Descargar Ubuntu Server 24.04 LTS](https://ubuntu.com/download/server?utm_source=gemini)
 
-4.2) Crear la Máquina Virtual en Proxmox, con los siguientes parámetros: 
+**4.2)** Crear la Máquina Virtual en Proxmox, con los siguientes parámetros: 
 
   * **Systema (Proxmox):**
 Marca la casilla Qemu Agent:** Habilítala, para que Proxmox se comunique con la VM, permita apagarla/reiniciarla desde el panel, monitorear RAM y disco.
@@ -104,7 +104,7 @@ Ideal SSDs/NVMe y habilitar **Discard** (habilita TRIM/UNMAP), sin embargo, no l
 
 **Nota:** Una vez instalada la VM de Ubuntu debe tener acceso por SSH.
      
-4.3) Instalación oficial y limpia de Ollama:
+**4.3** Instalación oficial y limpia de Ollama:
 
 Ollama es el motor de inferencia local.
 
@@ -138,7 +138,7 @@ Puntos clave del resultado de la instalación:
 ### 6. Descarga de los Modelos Optimizados para correr local
 
 
-6.1) Descargar e instalar el primer FM **(Phi-3.5)**, ejecuta el siguiente comando en tu terminal:
+**6.1)** Descargar e instalar el primer FM **(Phi-3.5)**, ejecuta el siguiente comando en tu terminal:
 
 ```bash
 ollama run phi3.5
@@ -149,7 +149,7 @@ ollama run phi3.5
 
 ![IA Instalacion Ollama](images/16Instalacionfmphi35.png)
 
-6.2) Descargar e instalar el segundo FM **(Qwen 2.5 )**, ejecuta el siguiente comando en tu terminal:
+**6.2)** Descargar e instalar el segundo FM **(Qwen 2.5 )**, ejecuta el siguiente comando en tu terminal:
 
 ```text
 ollama run qwen2.5:7b
@@ -212,7 +212,7 @@ http://10.0.30.59:3000
 
 ### 8. CONECTAR Cliente LLM (Open WebUI) con OLLAMA:
 
-8.1) Para registrar OLLAMA para que interactue con Open WebUI:
+**8.1)** Para registrar OLLAMA para que interactue con Open WebUI:
 
 En la misma ventana que muestra la imagen, haz clic en **"Manage Connections"** (o ve directamente a **Settings > Connections** en el menú lateral).
 
@@ -223,7 +223,7 @@ http://10.0.30.59:11434
 ```
 ![Open WebUI](images/19Openwebgui.png)
 
-8.2) Configurar Ollama para que escuche en todas las interfaces:
+**8.2)** Configurar Ollama para que escuche en todas las interfaces:
 
 Para permitir que otros contenedores o servicios externos accedan a Ollama en el servidor, debes configurar el servicio systemd para que escuche en todas las interfaces de red.
 
@@ -236,7 +236,7 @@ sudo mkdir -p /etc/systemd/system/ollama.service.d && echo -e "[Service]\nEnviro
 ![Edit Ollama](images/20Ollamaservice.png)
 
 
-8.3) Para aplicar los cambios, recarga el demonio de systemd y reinicia el servicio de Ollama con los siguientes comandos:
+**8.3)** Para aplicar los cambios, recarga el demonio de systemd y reinicia el servicio de Ollama con los siguientes comandos:
 
 ```bash
 sudo systemctl daemon-reload
@@ -249,28 +249,28 @@ sudo systemctl restart ollama.service
 
 ### 9. Comandos para encender, detener, borrar y listar FM:
 
-9.1) Prender/Instalar:
+**9.1)** Prender/Instalar:
 
 ```bash
 ollama run qwen2.5:7b
 ollama run phi3.5
 ```
 
-9.2) Apagar:
+**9.2)** Apagar:
 
 ```bash
 ollama stop qwen2.5:7b
 ollama stop phi3.5
 ```
 
-9.3) Borrar:
+**9.3)** Borrar:
 
 ```bash
 ollama rm phi3.5
 ollama rm qwen2.5:7b
 ```
 
-10.2) Para listar que modelos estan instalados:
+**9.4)** Para listar que modelos estan instalados:
 
 ```bash
 ollama list
