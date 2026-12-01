@@ -28,6 +28,8 @@
 
 ## 3. IMPLEMENTATION:
 
+## Install Terraform
+
 **Parts 1 and 2:** Create a Python virtual environment (venv).
 We are going to create an "isolated space" to install pyATS without affecting the VM's base system.
 
@@ -49,24 +51,39 @@ bash ~/.customize_environment
 terraform --version
 ```
 
+##  Task 1. Build infrastructure
+
 **Part 3:** Use the pyATS Testing Library
 
-**3.1) Install pyATS**
-
-Inside the virtual environment (make sure you see (csr1kv) in your terminal), run:
+**3.1) Create the main.tf file**
 
 ```text
-pip3 install pyats[full]
+touch main.tf
 ```
-
-
-**3.2) Verify the installation**
-
-Verify that it was installed correctly by running:
+**3.2) In the Editor, add the following content to the main.tf file.**
 
 ```text
-pyats --help
+terraform {
+  required_providers {
+    google = {
+      source = "hashicorp/google"
+      version = "3.5.0"
+    }
+  }
+}
+
+provider "google" {
+
+  project = "PROJECT ID"
+  region  = "REGION"
+  zone    = "ZONE"
+}
+
+resource "google_compute_network" "vpc_network" {
+  name = "terraform-network"
+}
 ```
+
 
 
 
