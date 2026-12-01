@@ -1,6 +1,6 @@
 # TECHNICAL LOG & AUTOMATION ENGINEERING GUIDE
 
-## Automated Testing Using pyATS and Genie
+## Infrastructure as Code with Terraform (GSP750)
 **CCNP Miguelangel Luna**
 
 ---
