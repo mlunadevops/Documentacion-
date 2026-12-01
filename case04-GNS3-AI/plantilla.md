@@ -110,4 +110,13 @@ The output has a + next to resource "google_compute_network" "vpc_network", mean
 
 **If the plan was created successfully, Terraform will now pause and wait for approval before proceeding. If anything in the plan seems incorrect or dangerous, it is safe to abort here with no changes made to your infrastructure.**
 
+Executing the plan takes a few minutes since Terraform waits for the network to be created successfully:
+
+![BGP WEIGTH](images/01TFapply.png)
+
+
+
+
+
+
 
