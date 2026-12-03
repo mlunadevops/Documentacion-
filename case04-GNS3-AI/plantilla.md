@@ -11,7 +11,7 @@
 | :--- | :--- | :--- |
 | **01** | [Claude & n8n AI Agents](./case-01-Google-Auth/) | Agentes Claude . |
 
-[Git Hub Desktop](https://github.com/apps/desktop)
+[Herramientas Terraform](https://spacelift.io/blog/terraform-tools)
 
 ## 1. Introduction and Theoretical Framework
 
