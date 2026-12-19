@@ -71,7 +71,6 @@ Una vez generado El Token debe visualizarse de la siguiente manera:
 ![MCP Entorno Virtual](images/17CiscoPTcontinue.png)
 
 
-
 Para solucionarlo, 
 
 
@@ -87,7 +86,7 @@ https://github.com/Mats2208/MCP-Packet-Tracer/releases
 ![MCP Entorno Virtual](images/05CiscoPTConfigscripts.png)
 
 6. Carga del Módulo en el Entorno
-Abre Cisco Packet Tracer, dirígete al menú de configuración de scripts de extensión (Configure PT Script Modules), donde verás la lista inicial de módulos nativos.
+Abre Cisco Packet Tracer, dirígete al menú de configuración de **scripts de extensión (Configure PT Script Modules)**, donde verás la lista inicial de módulos nativos.
 
 ![MCP Entorno Virtual](images/02CiscoPTConfigscripts.png)
 
