@@ -42,7 +42,8 @@ python -m packet_tracer_mcp
 
 ![MCP Entorno Virtual](images/2activacion.png)
 
-> **Nota técnica:** El servidor se mantendrá activo por defecto en [http://127.0.0.1:39000](http://127.0.0.1:39000).
+> **Nota técnica:** El servidor se mantendrá activo por defecto en [http://127.0.0.1:39000](http://127.0.0.1:39000).  http://127.0.0.1:39400
+
 
 ### 4. Generación y Creación del Token de Seguridad
 
