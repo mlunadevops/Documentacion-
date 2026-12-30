@@ -35,8 +35,10 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/IA/refs/head
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/ConverterMP4es-MP4en/scripts/setupdoblaje.sh)"
 ```
 
+https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/converter.sh
+
 **3.3) Correr la aplicacion:**
 
 ```text
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/ConverterMP4es-MP4en/scripts/setupdoblaje.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/converter.sh)"
 ```
