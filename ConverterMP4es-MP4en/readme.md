@@ -15,7 +15,7 @@
 
 ## 1. Introduction and Theoretical Framework
 
-**pyATS =** The infrastructure for organizing, running, and reporting automated network tests in a professional way.
+**pyATS =** The infrastructure 
 
 ## 2. Topology and BGP Neighbor Establishment
 
@@ -23,11 +23,13 @@
 
 ## 3. IMPLEMENTATION:
 
-**Parts 1 and 2:** Create a Python virtual environment (venv).
-We are going to create an "isolated space" to install pyATS without affecting the VM's base system.
+**3.1) Instalar LXC:** Instala el contenedor en Proxmox.
 
-**1.1) Create the working folder and enter it::**
+```text
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/IA/refs/heads/main/01Infra-Assistant/scripts/01lxcreation.sh)"
+```
 
+**1.1) Instalar y configurar el doblaje:**
 
 ```text
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/ConverterMP4es-MP4en/scripts/setupdoblaje.sh)"
