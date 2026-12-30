@@ -28,8 +28,8 @@ We are going to create an "isolated space" to install pyATS without affecting th
 
 **1.1) Create the working folder and enter it::**
 
-```text
-python3 -m venv csr1kv
-```
 
+```text
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/ConverterMP4es-MP4en/scripts/setupdoblaje.sh)"
+```
 
