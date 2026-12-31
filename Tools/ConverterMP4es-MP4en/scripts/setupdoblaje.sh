@@ -95,7 +95,7 @@ done
 echo "Downloading voice model: $voice_model ..."
 "$venv_path/bin/python" -m piper.download_voices "$voice_model"
 
-# 4. Persist configuration for converter.sh (universal across users & custom names)
+# 4. Persist configuration for run_dub.sh & converter.sh
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/doblaje"
 config_file="$config_dir/config.env"
 mkdir -p "$config_dir"
@@ -110,12 +110,12 @@ OUTPUT_DIR="$output_dir"
 DEFAULT_VOICE="$voice_model"
 EOF
 
-# 5. Automatically copy doblaje.py and converter.sh from the installer's folder
+# 5. Automatically copy doblaje.py, converter.sh, and run_dub.sh from installer's folder
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 echo ""
 echo "=== Step 4: Installing scripts into $project_dir ==="
-for file in doblaje.py converter.sh; do
+for file in doblaje.py converter.sh run_dub.sh; do
     if [ -f "$SCRIPT_DIR/$file" ]; then
         if [ "$SCRIPT_DIR/$file" != "$project_dir/$file" ]; then
             cp -f "$SCRIPT_DIR/$file" "$project_dir/$file"
@@ -128,9 +128,17 @@ done
 
 if [ -f "$project_dir/converter.sh" ]; then
     chmod +x "$project_dir/converter.sh"
+fi
+
+if [ -f "$project_dir/run_dub.sh" ]; then
+    chmod +x "$project_dir/run_dub.sh"
     mkdir -p "$HOME/.local/bin"
-    ln -sf "$project_dir/converter.sh" "$HOME/.local/bin/dub"
-    echo "  [OK] Shortcut created: $HOME/.local/bin/dub"
+    ln -sfn "$project_dir/run_dub.sh" "$HOME/.local/bin/dub"
+    echo "  [OK] Shortcut created: $HOME/.local/bin/dub -> $project_dir/run_dub.sh"
+elif [ -f "$project_dir/converter.sh" ]; then
+    mkdir -p "$HOME/.local/bin"
+    ln -sfn "$project_dir/converter.sh" "$HOME/.local/bin/dub"
+    echo "  [WARN] run_dub.sh missing; fallback shortcut created -> $project_dir/converter.sh"
 fi
 
 # 6. Ensure $HOME/.local/bin is in PATH for future sessions if 'dub' is not found
@@ -152,5 +160,5 @@ echo "Project dir : $project_dir"
 echo "Input dir   : $input_dir"
 echo "Output dir  : $output_dir"
 echo "Venv path   : $venv_path"
-echo "Run command : dub  (or $project_dir/converter.sh)"
+echo "Run command : dub  (via $project_dir/run_dub.sh)"
 echo "=========================================="
