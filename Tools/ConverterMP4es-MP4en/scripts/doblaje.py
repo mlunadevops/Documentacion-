@@ -1,5 +1,7 @@
 import argparse
+import glob
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -11,9 +13,115 @@ os.environ.setdefault("XDG_CACHE_HOME", CACHE_DIR)
 
 from faster_whisper import WhisperModel
 
-DEFAULT_PIPER_MODEL = os.path.join(SCRIPT_DIR, "en_US-lessac-medium.onnx")
 DEFAULT_WHISPER_MODEL = "medium"
 AUDIO_EXTS = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
+
+
+def resolve_default_piper_model() -> str:
+    """Pick the first *.onnx model in SCRIPT_DIR, falling back to lessac."""
+    onnx_files = sorted(glob.glob(os.path.join(SCRIPT_DIR, "*.onnx")))
+    if onnx_files:
+        return onnx_files[0]
+    return os.path.join(SCRIPT_DIR, "en_US-lessac-medium.onnx")
+
+
+DEFAULT_PIPER_MODEL = resolve_default_piper_model()
+
+
+def run_ffmpeg(cmd: list[str], step_label: str) -> None:
+    """Run an FFmpeg command and print stderr only if it fails."""
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        print(f"Error during {step_label} (exit code {result.returncode}).")
+        if result.stderr:
+            print(result.stderr.strip())
+        sys.exit(result.returncode)
+
+
+def install_apt_ffmpeg() -> bool:
+    """Attempt to install ffmpeg (which provides ffprobe) via apt-get with live progress."""
+    if shutil.which("apt-get") is None:
+        return False
+
+    prefix = []
+    if hasattr(os, "geteuid") and os.geteuid() != 0:
+        if shutil.which("sudo") is None:
+            return False
+        prefix = ["sudo"]
+
+    env = os.environ.copy()
+    env["DEBIAN_FRONTEND"] = "noninteractive"
+
+    print("Automatic installation started: ffmpeg / ffprobe (via apt-get).")
+    print("This may take a few minutes and requires free disk space. Showing live progress...")
+
+    update = subprocess.run(
+        [*prefix, "apt-get", "update"],
+        env=env,
+        stdout=sys.stdout,
+        stderr=sys.stderr,
+    )
+    if update.returncode != 0:
+        return False
+
+    install = subprocess.run(
+        [*prefix, "apt-get", "install", "-y", "ffmpeg"],
+        env=env,
+        stdout=sys.stdout,
+        stderr=sys.stderr,
+    )
+    return install.returncode == 0
+
+
+def install_pip_piper() -> bool:
+    """Attempt to install piper-tts with live progress in the active Python environment."""
+    print("Automatic installation started: piper-tts (via pip).")
+    print(
+        "Warning: Downloading Piper and its dependencies (such as torch/runtime libraries) "
+        "can take a long time and requires significant disk space. Showing live progress..."
+    )
+
+    pip_cmd = [
+        sys.executable,
+        "-m",
+        "pip",
+        "install",
+        "--progress-bar",
+        "on",
+        "piper-tts",
+    ]
+    res = subprocess.run(pip_cmd, stdout=sys.stdout, stderr=sys.stderr)
+    if res.returncode == 0:
+        return True
+
+    # Fallback for PEP 668 externally managed environments if not in a venv
+    if os.environ.get("VIRTUAL_ENV") is None:
+        print("Retrying piper-tts installation with --break-system-packages (live progress)...")
+        res_break = subprocess.run(
+            [*pip_cmd, "--break-system-packages"],
+            stdout=sys.stdout,
+            stderr=sys.stderr,
+        )
+        return res_break.returncode == 0
+    return False
+
+
+def ensure_dependencies() -> None:
+    """Verify ffmpeg, ffprobe, and piper at startup; auto-install if missing."""
+    missing_ffmpeg = shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None
+    if missing_ffmpeg:
+        print("Missing ffmpeg/ffprobe dependency. Starting automatic installation...")
+        if not install_apt_ffmpeg() or shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:
+            print("Error: Could not automatically install ffmpeg/ffprobe. Please install it manually and retry.")
+            sys.exit(1)
+        print("ffmpeg/ffprobe installation completed.")
+
+    if shutil.which("piper") is None:
+        print("Missing piper CLI dependency. Starting automatic installation...")
+        if not install_pip_piper() or shutil.which("piper") is None:
+            print("Error: Could not automatically install piper. Please install piper-tts manually and retry.")
+            sys.exit(1)
+        print("piper-tts installation completed.")
 
 
 def format_timestamp(seconds: float) -> str:
@@ -72,6 +180,7 @@ def parse_args():
 
 
 def main():
+    ensure_dependencies()
     args = parse_args()
 
     if not os.path.isfile(args.input_file):
@@ -102,7 +211,7 @@ def main():
         if not is_audio_only:
             extract_cmd.extend(["-map", f"0:a:{args.track}"])
         extract_cmd.extend(["-ac", "1", "-ar", "16000", wav_es])
-        subprocess.run(extract_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        run_ffmpeg(extract_cmd, "audio extraction")
 
         # 2. Transcribe and translate to English with faster-whisper (CPU int8)
         print(f"[2/{total_steps}] Transcribing and translating to English (model: {args.model}, int8)...")
@@ -181,17 +290,17 @@ def main():
 
         filter_complex = ";".join(filter_parts) + f";{final_chain}"
 
-        subprocess.run([
+        run_ffmpeg([
             "ffmpeg", "-y", *inputs,
             "-filter_complex", filter_complex,
             "-map", "[out]",
             "-c:a", "libmp3lame", "-q:a", "2", mp3_en
-        ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        ], "audio mixing/loudnorm")
 
         # 5. If input is video, mux the original video stream (-c:v copy) with the new English audio
         if not is_audio_only:
             print(f"[5/{total_steps}] Muxing original video (lossless copy) with English audio into {mp4_en}...")
-            subprocess.run([
+            run_ffmpeg([
                 "ffmpeg", "-y",
                 "-i", args.input_file,
                 "-i", mp3_en,
@@ -201,7 +310,7 @@ def main():
                 "-c:a", "aac", "-b:a", "192k",
                 "-shortest",
                 mp4_en
-            ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            ], "video muxing")
 
     print("\nDone! Generated files:")
     if not is_audio_only:
