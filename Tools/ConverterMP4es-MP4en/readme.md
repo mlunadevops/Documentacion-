@@ -41,6 +41,20 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacio
 
 **3.3) Correr la aplicacion:**
 
-```text
+1.Recarga tu PATH (solo necesario esta primera vez en esta terminal):
 
+```text
+source ~/.bashrc
+```
+
+2. Copia tu video o audio en español (.mp4, .mkv, .mp3, .wav o .m4a) dentro de:
+
+```text
+/home/ste/doblaje/input
+```
+
+3. Ejecuta la app escribiendo:
+
+```text
+dub
 ```
