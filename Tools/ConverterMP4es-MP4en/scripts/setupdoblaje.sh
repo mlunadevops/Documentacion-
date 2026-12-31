@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
 SUDO_KEEPALIVE_PID=""
 
 cleanup() {
@@ -111,8 +113,6 @@ DEFAULT_VOICE="$voice_model"
 EOF
 
 # 5. Automatically copy doblaje.py, converter.sh, and run_dub.sh from installer's folder
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-
 echo ""
 echo "=== Step 4: Installing scripts into $project_dir ==="
 for file in doblaje.py converter.sh run_dub.sh; do
