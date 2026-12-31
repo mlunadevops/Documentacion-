@@ -21,6 +21,41 @@ SCRIPT_PY="$PROJECT_DIR/doblaje.py"
 
 mkdir -p "$INPUT_DIR" "$OUTPUT_DIR" "$CACHE_DIR"
 
+ensure_ffmpeg() {
+    if command -v ffmpeg >/dev/null 2>&1; then
+        return 0
+    fi
+
+    echo "Warning: ffmpeg was not found in PATH."
+    if ! command -v apt-get >/dev/null 2>&1; then
+        echo "Error: apt-get is not available. Please install ffmpeg manually and retry."
+        exit 1
+    fi
+
+    prefix=()
+    if [ "${EUID:-$(id -u)}" -ne 0 ]; then
+        if ! command -v sudo >/dev/null 2>&1; then
+            echo "Error: root or sudo privileges are required to install ffmpeg automatically."
+            exit 1
+        fi
+        prefix=(sudo)
+    fi
+
+    echo "Starting automatic installation of ffmpeg via apt-get..."
+    echo "This may take a few minutes and requires free disk space. Showing live progress..."
+
+    DEBIAN_FRONTEND=noninteractive "${prefix[@]}" apt-get update
+    DEBIAN_FRONTEND=noninteractive "${prefix[@]}" apt-get install -y ffmpeg
+
+    if ! command -v ffmpeg >/dev/null 2>&1; then
+        echo "Error: ffmpeg installation finished, but the binary is still not available."
+        exit 1
+    fi
+    echo "ffmpeg installation completed."
+}
+
+ensure_ffmpeg
+
 echo "=========================================="
 echo "   Spanish -> English Dubbing Launcher    "
 echo "=========================================="
@@ -152,7 +187,10 @@ case "${srt_ans,,}" in
 esac
 
 # 6. Build and run command (-t 0 is default in doblaje.py)
-cmd=("$VENV_PY" "$SCRIPT_PY" "$selected_file" -t 0 -m "$whisper_model" -v "$voice_path")
+cmd=(
+    env "HF_HOME=$CACHE_DIR" "XDG_CACHE_HOME=$CACHE_DIR"
+    "$VENV_PY" "$SCRIPT_PY" "$selected_file" -t 0 -m "$whisper_model" -v "$voice_path"
+)
 if [ -n "$srt_flag" ]; then
     cmd+=("$srt_flag")
 fi
@@ -166,7 +204,7 @@ base_name="$(basename "${selected_file%.*}")"
 for out_ext in "_en.mp4" "_en.mp3" "_en.srt"; do
     src="$INPUT_DIR/${base_name}${out_ext}"
     if [ -f "$src" ]; then
-        mv -f "$src" "$OUTPUT_DIR/"
+        mv -f -- "$src" "$OUTPUT_DIR/"
     fi
 done
 
@@ -174,5 +212,10 @@ echo ""
 echo "=========================================="
 echo "Done! Your translated files are ready in:"
 echo "  $OUTPUT_DIR"
-ls -lh "$OUTPUT_DIR/${base_name}_en"* 2>/dev/null || true
+shopt -s nullglob
+generated_outputs=("$OUTPUT_DIR/${base_name}_en"*)
+if [ "${#generated_outputs[@]}" -gt 0 ]; then
+    ls -lh -- "${generated_outputs[@]}"
+fi
+shopt -u nullglob
 echo "=========================================="
