@@ -29,13 +29,33 @@ echo "=== Step 1: Updating APT and installing system dependencies ==="
 ${APT_PREFIX} apt-get update
 DEBIAN_FRONTEND=noninteractive ${APT_PREFIX} apt-get install -y python3 python3-venv python3-pip ffmpeg
 
-# 2. Ask for project directory and venv name
-read -r -p "Project folder name [doblaje]: " folder_name
-folder_name="${folder_name:-doblaje}"
+# 2. Ask for project directory and venv name (validated against spaces/special chars)
+is_valid_name() {
+    [[ "$1" =~ ^[a-zA-Z0-9._-]+$ ]]
+}
+
+folder_name=""
+while [ -z "$folder_name" ]; do
+    read -r -p "Project folder name [doblaje]: " input_folder
+    input_folder="${input_folder:-doblaje}"
+    if is_valid_name "$input_folder"; then
+        folder_name="$input_folder"
+    else
+        echo "Invalid name. Use only letters, numbers, dots (.), underscores (_), or hyphens (-)."
+    fi
+done
 project_dir="$HOME/$folder_name"
 
-read -r -p "Virtual environment folder name [ste]: " venv_name
-venv_name="${venv_name:-ste}"
+venv_name=""
+while [ -z "$venv_name" ]; do
+    read -r -p "Virtual environment folder name [ste]: " input_venv
+    input_venv="${input_venv:-ste}"
+    if is_valid_name "$input_venv"; then
+        venv_name="$input_venv"
+    else
+        echo "Invalid name. Use only letters, numbers, dots (.), underscores (_), or hyphens (-)."
+    fi
+done
 venv_path="$project_dir/$venv_name"
 
 cache_dir="$project_dir/cache"
@@ -90,13 +110,47 @@ OUTPUT_DIR="$output_dir"
 DEFAULT_VOICE="$voice_model"
 EOF
 
+# 5. Automatically copy doblaje.py and converter.sh from the installer's folder
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+echo ""
+echo "=== Step 4: Installing scripts into $project_dir ==="
+for file in doblaje.py converter.sh; do
+    if [ -f "$SCRIPT_DIR/$file" ]; then
+        if [ "$SCRIPT_DIR/$file" != "$project_dir/$file" ]; then
+            cp -f "$SCRIPT_DIR/$file" "$project_dir/$file"
+        fi
+        echo "  [OK] Installed $file -> $project_dir/$file"
+    else
+        echo "  [WARN] $file not found in $SCRIPT_DIR. Copy it manually to $project_dir/"
+    fi
+done
+
+if [ -f "$project_dir/converter.sh" ]; then
+    chmod +x "$project_dir/converter.sh"
+    mkdir -p "$HOME/.local/bin"
+    ln -sf "$project_dir/converter.sh" "$HOME/.local/bin/dub"
+    echo "  [OK] Shortcut created: $HOME/.local/bin/dub"
+fi
+
+# 6. Ensure $HOME/.local/bin is in PATH for future sessions if 'dub' is not found
+if ! command -v dub >/dev/null 2>&1; then
+    PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
+    touch "$HOME/.bashrc"
+    if ! grep -Fqx "$PATH_LINE" "$HOME/.bashrc"; then
+        printf '\n%s\n' "$PATH_LINE" >> "$HOME/.bashrc"
+        echo "  [OK] Added \$HOME/.local/bin to ~/.bashrc"
+    fi
+    echo "  [NOTE] Run 'source ~/.bashrc' (or reopen your terminal) to use the 'dub' command."
+fi
+
 echo ""
 echo "=========================================="
-echo "Base setup complete!"
+echo "Setup complete!"
 echo "Config file : $config_file"
 echo "Project dir : $project_dir"
 echo "Input dir   : $input_dir"
 echo "Output dir  : $output_dir"
 echo "Venv path   : $venv_path"
-echo "Next step   : Place doblaje.py and converter.sh in $project_dir/"
+echo "Run command : dub  (or $project_dir/converter.sh)"
 echo "=========================================="
