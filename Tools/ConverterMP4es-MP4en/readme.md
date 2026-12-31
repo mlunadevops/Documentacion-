@@ -40,7 +40,11 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacio
 **3.3) Script de procesamiento:**
 
 ```text
-bash -c "$(curl -fsSL )"
+mkdir -p ~/dub-src && cd ~/dub-src
+curl -fsSL -o setupdoblaje.sh https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/setupdoblaje.sh
+curl -fsSL -o doblaje.py       https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/doblaje.py
+curl -fsSL -o converter.sh     https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/converter.sh
+chmod +x setupdoblaje.sh converter.sh
 ```
 
 
