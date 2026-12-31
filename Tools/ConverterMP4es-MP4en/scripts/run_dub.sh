@@ -61,9 +61,17 @@ if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; 
     DEBIAN_FRONTEND=noninteractive "${prefix[@]}" apt-get install -y ffmpeg
 fi
 
-# 4. Ensure ~/.local/bin/dub shortcut and PATH in ~/.bashrc
+# 4. Resolve real script path (even when invoked via ~/.local/bin/dub) and keep symlink intact
+if command -v readlink >/dev/null 2>&1; then
+    SELF_PATH="$(readlink -f -- "${BASH_SOURCE[0]}")"
+else
+    SELF_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+    SELF_PATH="$SELF_DIR/$(basename -- "${BASH_SOURCE[0]}")"
+fi
+chmod +x "$SELF_PATH"
+
 mkdir -p "$HOME/.local/bin"
-ln -sf "$CONVERTER_SH" "$HOME/.local/bin/dub"
+ln -sfn "$SELF_PATH" "$HOME/.local/bin/dub"
 
 PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
 touch "$HOME/.bashrc"
