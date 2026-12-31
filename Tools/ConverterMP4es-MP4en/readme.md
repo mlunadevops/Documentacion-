@@ -35,6 +35,10 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/IA/refs/head
 curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/install.sh | bash
 ```
 
+```text
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/install.sh)"
+```
+
 **3.3) Correr la aplicacion:**
 
 ```text
