@@ -32,7 +32,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/IA/refs/head
 **3.2) Instalar y configurar el virtual enviroment doblaje:**
 
 ```text
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/1installer.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/setupdoblaje.sh)"
 ```
 
 
