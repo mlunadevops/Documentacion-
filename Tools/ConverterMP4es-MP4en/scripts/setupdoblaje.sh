@@ -1,19 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SUDO_KEEPALIVE_PID=""
+
+cleanup() {
+    if [ -n "${SUDO_KEEPALIVE_PID}" ]; then
+        kill "${SUDO_KEEPALIVE_PID}" 2>/dev/null || true
+    fi
+}
+trap cleanup EXIT INT TERM
+
 # 1. Validate sudo / root authentication upfront
 if [ "${EUID:-$(id -u)}" -ne 0 ]; then
     echo "Root/sudo privileges are required to install system packages."
     sudo -v
-    (while true; do sudo -n true; sleep 50; kill -0 "$$" || exit; done 2>/dev/null &)
+    while true; do
+        sudo -n true
+        sleep 50
+        kill -0 "$$" 2>/dev/null || exit
+    done 2>/dev/null &
+    SUDO_KEEPALIVE_PID=$!
     APT_PREFIX="sudo"
 else
     APT_PREFIX=""
 fi
 
 echo "=== Step 1: Updating APT and installing system dependencies ==="
-$APT_PREFIX apt-get update
-$APT_PREFIX apt-get install -y python3 python3-venv python3-pip ffmpeg
+${APT_PREFIX} apt-get update
+DEBIAN_FRONTEND=noninteractive ${APT_PREFIX} apt-get install -y python3 python3-venv python3-pip ffmpeg
 
 # 2. Ask for project directory and venv name
 read -r -p "Project folder name [doblaje]: " folder_name
@@ -65,4 +79,4 @@ echo "Input dir   : $project_dir/input"
 echo "Output dir  : $project_dir/output"
 echo "Venv path   : $venv_path"
 echo "Next step   : Place doblaje.py and converter.sh in $project_dir/"
-echo "==
+echo "=========================================="
