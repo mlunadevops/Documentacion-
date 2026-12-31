@@ -38,7 +38,11 @@ read -r -p "Virtual environment folder name [ste]: " venv_name
 venv_name="${venv_name:-ste}"
 venv_path="$project_dir/$venv_name"
 
-mkdir -p "$project_dir/cache" "$project_dir/input" "$project_dir/output"
+cache_dir="$project_dir/cache"
+input_dir="$project_dir/input"
+output_dir="$project_dir/output"
+
+mkdir -p "$cache_dir" "$input_dir" "$output_dir"
 cd "$project_dir"
 
 echo "=== Step 2: Creating virtual environment and installing Python packages ==="
@@ -69,14 +73,30 @@ while [ -z "$voice_model" ]; do
 done
 
 echo "Downloading voice model: $voice_model ..."
-python -m piper.download_voices "$voice_model"
+"$venv_path/bin/python" -m piper.download_voices "$voice_model"
+
+# 4. Persist configuration for converter.sh (universal across users & custom names)
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/doblaje"
+config_file="$config_dir/config.env"
+mkdir -p "$config_dir"
+
+cat > "$config_file" <<EOF
+PROJECT_DIR="$project_dir"
+VENV_NAME="$venv_name"
+VENV_PATH="$venv_path"
+CACHE_DIR="$cache_dir"
+INPUT_DIR="$input_dir"
+OUTPUT_DIR="$output_dir"
+DEFAULT_VOICE="$voice_model"
+EOF
 
 echo ""
 echo "=========================================="
 echo "Base setup complete!"
+echo "Config file : $config_file"
 echo "Project dir : $project_dir"
-echo "Input dir   : $project_dir/input"
-echo "Output dir  : $project_dir/output"
+echo "Input dir   : $input_dir"
+echo "Output dir  : $output_dir"
 echo "Venv path   : $venv_path"
 echo "Next step   : Place doblaje.py and converter.sh in $project_dir/"
 echo "=========================================="
