@@ -1,19 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Dynamic paths based on the current user ($HOME)
-BASE_DIR="$HOME/doblaje"
-VENV_ACTIVATE="$BASE_DIR/ste/bin/activate"
-SCRIPT_PY="$BASE_DIR/doblaje.py"
-INPUT_DIR="$BASE_DIR/input"
-OUTPUT_DIR="$BASE_DIR/output"
+CONFIG_FILE="${DOBLAJE_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/doblaje/config.env}"
+if [ -f "$CONFIG_FILE" ]; then
+    # shellcheck disable=SC1090
+    source "$CONFIG_FILE"
+fi
 
-# Ensure input/output directories exist
-mkdir -p "$INPUT_DIR" "$OUTPUT_DIR"
+# Fallbacks if setupdoblaje.sh was not run with custom names
+PROJECT_DIR="${PROJECT_DIR:-$HOME/doblaje}"
+VENV_NAME="${VENV_NAME:-ste}"
+VENV_PATH="${VENV_PATH:-$PROJECT_DIR/$VENV_NAME}"
+INPUT_DIR="${INPUT_DIR:-$PROJECT_DIR/input}"
+OUTPUT_DIR="${OUTPUT_DIR:-$PROJECT_DIR/output}"
+CACHE_DIR="${CACHE_DIR:-$PROJECT_DIR/cache}"
+
+VENV_PY="$VENV_PATH/bin/python"
+VENV_ACTIVATE="$VENV_PATH/bin/activate"
+SCRIPT_PY="$PROJECT_DIR/doblaje.py"
+
+mkdir -p "$INPUT_DIR" "$OUTPUT_DIR" "$CACHE_DIR"
 
 echo "=========================================="
 echo "   Spanish -> English Dubbing Launcher    "
 echo "=========================================="
+echo "User config  : $CONFIG_FILE"
+echo "Project dir  : $PROJECT_DIR"
+echo "Venv path    : $VENV_PATH"
 echo "Input folder : $INPUT_DIR"
 echo "Output folder: $OUTPUT_DIR"
 echo ""
@@ -22,19 +35,26 @@ echo ""
 read -r -p "Do you want to activate the dubbing application now? [y/N]: " activate_ans
 case "${activate_ans,,}" in
     y|yes)
-        if [ ! -f "$VENV_ACTIVATE" ]; then
-            echo "Error: Virtual environment not found at $VENV_ACTIVATE"
+        if [ ! -f "$VENV_PY" ]; then
+            echo "Error: Virtual environment Python not found at $VENV_PY"
             exit 1
         fi
-        # shellcheck disable=SC1090
-        source "$VENV_ACTIVATE"
-        echo "Virtual environment activated."
+        if [ -f "$VENV_ACTIVATE" ]; then
+            # shellcheck disable=SC1090
+            source "$VENV_ACTIVATE"
+        fi
+        echo "Virtual environment ready."
         ;;
     *)
         echo "Cancelled. Run this script again when you are ready."
         exit 0
         ;;
 esac
+
+if [ ! -f "$SCRIPT_PY" ]; then
+    echo "Error: Engine script not found at $SCRIPT_PY"
+    exit 1
+fi
 
 # 2. List files inside input/
 echo ""
@@ -81,7 +101,7 @@ echo "=== Select English Piper voice ==="
 for i in "${!VOICES[@]}"; do
     vname="${VOICES[$i]%%|*}"
     vdesc="${VOICES[$i]#*|}"
-    if [ -f "$BASE_DIR/${vname}.onnx" ]; then
+    if [ -f "$PROJECT_DIR/${vname}.onnx" ]; then
         status="[Downloaded]"
     else
         status="[Will download]"
@@ -99,10 +119,10 @@ while [ -z "$voice_name" ]; do
     fi
 done
 
-voice_path="$BASE_DIR/${voice_name}.onnx"
+voice_path="$PROJECT_DIR/${voice_name}.onnx"
 if [ ! -f "$voice_path" ]; then
     echo "Downloading voice model: $voice_name ..."
-    (cd "$BASE_DIR" && python -m piper.download_voices "$voice_name")
+    (cd "$PROJECT_DIR" && "$VENV_PY" -m piper.download_voices "$voice_name")
 fi
 
 # 4. Select Whisper model
@@ -132,7 +152,7 @@ case "${srt_ans,,}" in
 esac
 
 # 6. Build and run command (-t 0 is default in doblaje.py)
-cmd=(python "$SCRIPT_PY" "$selected_file" -t 0 -m "$whisper_model" -v "$voice_path")
+cmd=("$VENV_PY" "$SCRIPT_PY" "$selected_file" -t 0 -m "$whisper_model" -v "$voice_path")
 if [ -n "$srt_flag" ]; then
     cmd+=("$srt_flag")
 fi
@@ -141,7 +161,7 @@ echo ""
 echo "Running: ${cmd[*]}"
 "${cmd[@]}"
 
-# 7. Move generated outputs into the fixed output/ folder
+# 7. Move generated outputs into the configured output/ folder
 base_name="$(basename "${selected_file%.*}")"
 for out_ext in "_en.mp4" "_en.mp3" "_en.srt"; do
     src="$INPUT_DIR/${base_name}${out_ext}"
