@@ -29,27 +29,14 @@
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/IA/refs/heads/main/01Infra-Assistant/scripts/01lxcreation.sh)"
 ```
 
-**3.2) Instalar y configurar el virtual enviroment doblaje:**
+**3.2) Instalacion de la app:**
 
 ```text
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/setupdoblaje.sh)"
+curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/install.sh | bash
 ```
 
-
-
-**3.3) Script de procesamiento:**
+**3.3) Correr la aplicacion:**
 
 ```text
-mkdir -p ~/dub-src && cd ~/dub-src
-curl -fsSL -o setupdoblaje.sh https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/setupdoblaje.sh
-curl -fsSL -o doblaje.py       https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/doblaje.py
-curl -fsSL -o converter.sh     https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/converter.sh
-chmod +x setupdoblaje.sh converter.sh
-```
 
-
-**3.4) Correr la aplicacion:**
-
-```text
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/mlunadevops/Documentacion-/refs/heads/main/Tools/ConverterMP4es-MP4en/scripts/converter.sh)"
 ```
